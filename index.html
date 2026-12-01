@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive view of refugee and asylum policy across countries, rights, and time.">
+  <title>Refugee policy depends on what you measure</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#opening">Skip to the article</a>
+
+  <header class="masthead">
+    <a href="#top" class="site-name">Refugee policy, field by field</a>
+    <p>World refugee and asylum policy, 1951–2022</p>
+    <nav><a href="#world">World view</a><a href="#story">One comparison</a><a href="#methods">Method</a></nav>
+  </header>
+
+  <main id="top">
+    <section class="hero opening-hero page-grid">
+      <div class="hero-copy">
+        <p class="kicker">Refugee and asylum law around the world</p>
+        <h1>What does a country promise when it offers refuge?</h1>
+        <p class="standfirst">Admission is only the beginning. National law also determines whether a person can remain, attend school, receive health care, work, move freely, own property, or eventually become a citizen.</p>
+        <p class="byline">A visual analysis of the World Bank’s Dataset of World Refugee and Asylum Policies</p>
+      </div>
+    </section>
+
+    <section id="opening" class="opening-context page-grid">
+      <div class="opening-copy">
+        <p>These protections do not always travel together. A country can grant broad access to refugee status while restricting movement or employment. Another can provide public services without offering a path to citizenship.</p>
+        <p>The Dataset of World Refugee and Asylum Policies, or DWRAP, was created to make those legal differences comparable. It codes 54 provisions from national laws and policies and groups them into five fields: access, services, livelihoods, movement, and participation.</p>
+        <p>Each field and the overall index runs from 0 to 1. Higher values indicate more liberal provisions under the dataset’s coding rules. That makes global comparison possible, but it also creates a problem: one total can hide which rights a country actually guarantees.</p>
+      </div>
+
+      <aside class="dataset-note" aria-label="Dataset overview">
+        <p><strong>1951–2022</strong><span>Annual legal-policy records</span></p>
+        <p><strong>11,484</strong><span>Country-year observations</span></p>
+        <p><strong>54</strong><span>Coded legal provisions</span></p>
+        <p><strong>5</strong><span>Policy fields</span></p>
+        <small>DWRAP measures laws and policies on paper. It does not measure enforcement or lived experience.</small>
+      </aside>
+    </section>
+
+    <section class="score-overview section-wrap" aria-labelledby="score-overview-title">
+      <div class="section-heading split-heading">
+        <div>
+          <p class="section-label">From laws to an index</p>
+          <h2 id="score-overview-title">The overall score places every 2022 entity on one line.</h2>
+        </div>
+        <p>The line is useful for comparison, but it cannot show which combination of rights produced a country’s position.</p>
+      </div>
+
+      <figure class="hero-cloud-wrap">
+        <canvas id="hero-cloud" tabindex="0" aria-label="Distribution of 2022 overall refugee-policy scores"></canvas>
+        <div id="hero-tooltip" class="chart-tooltip" hidden></div>
+        <figcaption>One dot per country entity. Horizontal position is the 2022 overall index.</figcaption>
+      </figure>
+
+      <aside class="scope-note">
+        <strong>How to read the charts:</strong>
+        a higher score means more liberal coded law, not better implementation or better lived conditions.
+      </aside>
+    </section>
+
+    <section id="world" class="world-section section-wrap" aria-labelledby="world-title">
+      <div class="section-heading split-heading">
+        <div>
+          <p class="section-label">The full dataset</p>
+          <h2 id="world-title">Five fields produce five different world maps.</h2>
+        </div>
+        <p>Change the field or year. Darker countries have higher, more liberal policy scores under DWRAP’s coding rules. Gray means the country is not represented in that year.</p>
+      </div>
+
+      <div class="map-controls">
+        <div class="field-tabs" role="group" aria-label="Map measure">
+          <button type="button" data-map-field="total" class="is-active">Overall</button>
+          <button type="button" data-map-field="access">Access</button>
+          <button type="button" data-map-field="services">Services</button>
+          <button type="button" data-map-field="livelihoods">Livelihoods</button>
+          <button type="button" data-map-field="movement">Movement</button>
+          <button type="button" data-map-field="participation">Participation</button>
+        </div>
+        <label class="map-year" for="map-year">Year <output id="map-year-label">2022</output><input id="map-year" type="range" min="1951" max="2022" value="2022" step="1"></label>
+      </div>
+
+      <figure class="map-figure">
+        <svg id="world-map" viewBox="0 0 1100 570" role="img" aria-label="World map of refugee policy scores"></svg>
+        <div id="map-tooltip" class="chart-tooltip" hidden></div>
+        <div class="map-legend" aria-hidden="true"><span>Lower score</span><i></i><span>Higher score</span><em>No observation</em></div>
+        <figcaption id="map-caption"></figcaption>
+      </figure>
+
+      <div class="map-inspector" aria-live="polite">
+        <div>
+          <p class="section-label">Selected country</p>
+          <h3 id="map-country-title">Finland</h3>
+          <p id="map-country-summary"></p>
+        </div>
+        <div id="map-profile" class="mini-profile"></div>
+      </div>
+    </section>
+
+    <section id="story" class="story-intro text-column">
+      <p>The map changes because there is no single geographic pattern underneath the index. Movement can be relatively liberal where participation is not, and services can be generous where access remains restrictive.</p>
+      <p>Finland and Namibia show how much one overall number can hide. In 2022 their totals differed by less than two thousandths of a point.</p>
+    </section>
+
+    <section class="scrolly" aria-labelledby="split-title">
+      <div class="scrolly-text">
+        <article class="step is-active" data-step="0">
+          <p class="section-label">One close-score pair</p>
+          <h2 id="split-title">The totals nearly match.</h2>
+          <p>Finland scores 0.3288. Namibia scores 0.3273. At this level, almost nothing separates them.</p>
+        </article>
+
+        <article class="step" data-step="1">
+          <p class="section-label">The five fields</p>
+          <h2>The field scores do not.</h2>
+          <p>Finland is higher on services and movement. Namibia is higher on access, livelihoods, and participation. The similarity disappears as soon as the fields are shown separately.</p>
+        </article>
+
+        <article class="step" data-step="2">
+          <p class="section-label">Largest difference</p>
+          <h2>Movement separates them most.</h2>
+          <p>The movement-field scores are 0.887 for Finland and 0.360 for Namibia, a gap of 0.527. That is more than 350 times larger than the gap between their overall scores.</p>
+        </article>
+
+        <article class="step" data-step="3">
+          <p class="section-label">The coded provisions</p>
+          <h2>The movement score comes from specific legal rules.</h2>
+          <p>The dataset codes Finland as guaranteeing free movement and Namibia as requiring permission under the conditions described in its refugee law. Both records still receive the same code for designated settlements. The contrast is specific, not absolute.</p>
+        </article>
+      </div>
+
+      <figure class="story-figure">
+        <div id="story-chart" class="story-chart" role="img" aria-live="polite"></div>
+        <figcaption id="story-caption">Overall policy index, 2022. Higher values indicate more liberal provisions as coded by DWRAP.</figcaption>
+      </figure>
+    </section>
+
+    <section class="documents section-wrap" aria-labelledby="law-title">
+      <div class="section-heading text-column">
+        <p class="section-label">The source documents</p>
+        <h2 id="law-title">Movement provisions in Finland and Namibia</h2>
+        <p>These excerpts explain part of the settlement and movement difference. They do not account for the entire weighted field.</p>
+      </div>
+
+      <div class="document-pair">
+        <article class="document finland">
+          <div class="document-meta"><span>Finland</span><span>Aliens Act 301/2004, §41</span></div>
+          <blockquote>“[A person] has the right to move freely in the country and choose his or her place of residence.”</blockquote>
+          <p>The quoted subject is an alien residing legally in Finland. The same law also permits individual reception-centre residence and reporting orders in specified circumstances.</p>
+          <a href="https://www.finlex.fi/api/media/statute-foreign-language-translation/688425/mainPdf/main.pdf?timestamp=2004-04-29T21%3A00%3A00.000Z" target="_blank" rel="noopener">Read the translated act, PDF p. 22</a>
+        </article>
+
+        <article class="document namibia">
+          <div class="document-meta"><span>Namibia</span><span>Refugees Act 2 of 1999, §21(b)</span></div>
+          <blockquote>“without the prior written permission … leaves or attempts to leave such reception area or refugee settlement”</blockquote>
+          <p>This restriction applies to people served with a residence order under §20. It is not evidence that every refugee in Namibia is always confined.</p>
+          <a href="https://www.refworld.org/sites/default/files/2024-01/namibia_refugees_recognition_and_control_act_1999.pdf" target="_blank" rel="noopener">Read the act, PDF p. 12</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="pair-universe section-wrap" aria-labelledby="pairs-title">
+      <div class="section-heading split-heading">
+        <div>
+          <p class="section-label">All close-score pairs in 2022</p>
+          <h2 id="pairs-title">405 similar totals, many different field profiles</h2>
+        </div>
+        <p>Each dot is a pair of countries with similar overall scores. Its height shows the pair’s largest difference across the five fields.</p>
+      </div>
+
+      <div class="pair-control">
+        <label for="tolerance">Count scores as “similar” when they are within <output id="tolerance-label">0.005</output></label>
+        <input id="tolerance" type="range" min="0.002" max="0.010" value="0.005" step="0.001">
+        <p id="pair-count" aria-live="polite"></p>
+      </div>
+
+      <figure class="pair-chart-wrap">
+        <div class="y-title">Largest field gap</div>
+        <canvas id="pair-chart" tabindex="0" aria-label="Scatterplot of close-score country pairs"></canvas>
+        <div id="pair-tooltip" class="chart-tooltip" hidden></div>
+        <div class="x-title">Average overall score of the pair</div>
+        <figcaption>Pairs farther up the chart look similar in the total but differ more in at least one field. Finland–Namibia is highlighted.</figcaption>
+      </figure>
+
+      <div class="pair-inspector" aria-live="polite">
+        <div>
+          <p class="section-label">Selected pair</p>
+          <h3 id="selected-pair-title">Finland and Namibia</h3>
+          <p id="selected-pair-summary"></p>
+        </div>
+        <div id="selected-profile" class="mini-profile"></div>
+      </div>
+    </section>
+
+    <section class="timeline-section section-wrap" aria-labelledby="timeline-title">
+      <div class="section-heading split-heading">
+        <div>
+          <p class="section-label">The selected pair over time</p>
+          <h2 id="timeline-title">How Finland and Namibia reached similar totals</h2>
+        </div>
+        <p>Namibia’s overall score rose after its 1999 refugee law. Finland reached its current total after the 2004 Aliens Act. Their movement scores remained far apart.</p>
+      </div>
+
+      <div class="metric-tabs" role="group" aria-label="Timeline measure">
+        <button type="button" data-metric="total" class="is-active">Overall score</button>
+        <button type="button" data-metric="movement">Movement</button>
+      </div>
+
+      <figure class="timeline-figure">
+        <div id="timeline-chart" class="timeline-chart"></div>
+        <figcaption>Annual observations are drawn as steps because the dataset carries a coded policy forward until a later legal change. Missing years are left blank.</figcaption>
+      </figure>
+    </section>
+
+    <section id="methods" class="methods section-wrap">
+      <div class="section-heading text-column">
+        <p class="section-label">Method and limits</p>
+        <h2>How the maps and comparisons were calculated</h2>
+      </div>
+
+      <div class="methods-grid">
+        <div>
+          <h3>What is measured</h3>
+          <p>DWRAP codes 54 provisions in national laws and policies. Those provisions are grouped into 14 strands, five fields, and an overall index. Higher scores mean more liberal provisions under the dataset’s coding rules.</p>
+        </div>
+        <div>
+          <h3>What is not measured</h3>
+          <p>The index does not show whether a law is enforced, whether people can use a right in practice, or what conditions refugees experience. A zero can also reflect the absence of a discernible national policy in the source record.</p>
+        </div>
+        <div>
+          <h3>How pairs are found</h3>
+          <p>For 2022, the analysis compares every unordered pair among 198 country entities. A pair qualifies when its overall scores differ by no more than the selected tolerance. The field gap is the largest absolute difference across the five fields.</p>
+        </div>
+        <div>
+          <h3>Why this pair</h3>
+          <p>Finland–Namibia ranks 13th among the 405 pairs within 0.005 when ordered by largest field gap. It is used because the numerical contrast can be followed into identifiable legal provisions, not because it is the most extreme pair.</p>
+        </div>
+      </div>
+
+      <details>
+        <summary>Data checks and exclusions</summary>
+        <p>The workbook contains 11,628 rows. We remove 144 benchmark rows for the 1951 Convention and 1967 Protocol and the theoretical maximum. That leaves 11,484 country-year observations, 205 historical entities, and 198 entities in 2022. The panel is unbalanced because countries enter and leave the historical record. The map uses present-day boundaries; Yugoslavia is retained in the data totals but is not drawn as a 2022 shape.</p>
+      </details>
+
+      <details>
+        <summary>Why the five fields are not stacked</summary>
+        <p>The overall index and each field are separate inverse-covariance-weighted aggregates. The five displayed field scores do not add to the total. Stacking them would imply a part-to-whole relationship that the data does not have.</p>
+      </details>
+
+      <div class="sources">
+        <h3>Sources</h3>
+        <p>Christopher W. Blair, Guy Grossman, and Jeremy M. Weinstein, <em>Dataset of World Refugee and Asylum Policies</em>, September 2024 release. Present-day map boundaries are from Natural Earth through the geo-countries project. Legal excerpts are linked to Finlex and Refworld above.</p>
+        <a href="https://datacatalog.worldbank.org/search/dataset/0066171/dataset-of-world-refugee-and-asylum-policies-dwrap" target="_blank" rel="noopener">World Bank data catalog</a><br>
+        <a href="https://github.com/datasets/geo-countries" target="_blank" rel="noopener">Map boundary source</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>CS448B final project prototype</p>
+    <a href="#top">Back to top</a>
+  </footer>
+
+  <div id="load-error" role="alert" hidden></div>
+</body>
+</html>
