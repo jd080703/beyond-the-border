@@ -4,7 +4,7 @@ const esc = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[character]));
 const format = (value, digits = 3) => Number(value).toFixed(digits);
-const colors = { finland: "#6941b5", namibia: "#007a78", highlight: "#6941b5" };
+const colors = { finland: "#b85c24", namibia: "#007a78", highlight: "#6941b5" };
 const fieldColors = {access:'#6847b0',services:'#007d88',livelihoods:'#b66c14',movement:'#b34571',participation:'#496da5'};
 let pairFieldFilter='all';
 let historyMetric='total';
@@ -23,6 +23,7 @@ let currentMetric = "total";
 let pointCache = [];
 let heroPointCache = [];
 let hoveredPair = null;
+let pairSearchOptions = [];
 
 async function init() {
   const read=async(name,path)=>{const embedded=document.getElementById('embedded-'+name);if(embedded)return JSON.parse(embedded.textContent);const response=await fetch(path);if(!response.ok)throw new Error('Cannot load '+path);return response.json()};
@@ -133,8 +134,8 @@ function renderHeroCloud() {
     const focus=point.country.id===finland.id||point.country.id===namibia.id;
     context.fillStyle=point.country.id===finland.id?colors.finland:point.country.id===namibia.id?colors.namibia:scoreColor(point.country.total);
     context.beginPath();
-    if(point.country.id===namibia.id)context.rect(point.x-4.5,point.y-4.5,9,9);
-    else context.arc(point.x,point.y,focus?5:3.7,0,Math.PI*2);
+    if(point.country.id===finland.id)context.rect(point.x-5,point.y-5,10,10);
+    else context.arc(point.x,point.y,point.country.id===namibia.id?5:3.7,0,Math.PI*2);
     context.fill();
     context.strokeStyle=focus?'#fff':'rgba(72,48,116,.4)';context.lineWidth=focus?1.5:.6;context.stroke();
   });
@@ -310,8 +311,8 @@ function setupStoryChart() {
     const label = svgElement("text", { class: "field-label", x: 0, y: 0 });
     label.textContent = row.label;
     const connector = svgElement("line", { class: "connector", y1: 0, y2: 0, stroke: "#b9b3a8", "stroke-width": 3 });
-    const aMark = svgElement("circle", { class: "mark a", r: 7, fill: colors.finland });
-    const bMark = svgElement("rect", { class: "mark b", width: 13, height: 13, rx: 1, fill: colors.namibia });
+    const aMark = svgElement("rect", { class: "mark a", width: 14, height: 14, rx: 1, fill: colors.finland });
+    const bMark = svgElement("circle", { class: "mark b", r: 7, fill: colors.namibia });
     const aValue = svgElement("text", { class: "value-a", fill: colors.finland, "font-size": 11, "font-weight": 700 });
     const bValue = svgElement("text", { class: "value-b", fill: colors.namibia, "font-size": 11, "font-weight": 700 });
     aValue.textContent = format(row.a);
@@ -333,8 +334,8 @@ function setupStoryChart() {
     label.textContent = row.label;
     group.append(label);
     group.append(svgElement("line", { x1: storyX(0), x2: storyX(1), y1: y, y2: y, stroke: "#b9b3a8", "stroke-width": 3 }));
-    group.append(svgElement("circle", { cx: codeX(row.a), cy: y, r: 8, fill: colors.finland }));
-    group.append(svgElement("rect", { x: codeX(row.b) - 7, y: y - 7, width: 14, height: 14, rx: 1, fill: colors.namibia }));
+    group.append(svgElement("rect", { x: codeX(row.a) - 7, y: y - 7, width: 14, height: 14, rx: 1, fill: colors.finland }));
+    group.append(svgElement("circle", { cx: codeX(row.b), cy: y, r: 8, fill: colors.namibia }));
 
     const aText = svgElement("text", { x: codeX(row.a), y: y - 15, "text-anchor": "middle", fill: colors.finland, "font-size": 11, "font-weight": 700 });
     const bText = svgElement("text", { x: codeX(row.b), y: y + 27, "text-anchor": "middle", fill: colors.namibia, "font-size": 11, "font-weight": 700 });
@@ -404,10 +405,10 @@ function renderStoryStep(step) {
     connector.setAttribute("x2", right);
     const aMark = $(".mark.a", group);
     const bMark = $(".mark.b", group);
-    aMark.setAttribute("cx", storyX(row.a));
-    aMark.setAttribute("cy", 0);
-    bMark.setAttribute("x", storyX(row.b) - 6.5);
-    bMark.setAttribute("y", -6.5);
+    aMark.setAttribute("x", storyX(row.a) - 7);
+    aMark.setAttribute("y", -7);
+    bMark.setAttribute("cx", storyX(row.b));
+    bMark.setAttribute("cy", 0);
     $(".value-a", group).setAttribute("x", storyX(row.a));
     $(".value-a", group).setAttribute("y", -13);
     $(".value-a", group).setAttribute("text-anchor", "middle");
@@ -417,7 +418,7 @@ function renderStoryStep(step) {
   });
 
   $("#story-caption").textContent = step === 0
-    ? "Overall policy index, 2022. Violet circle: Finland. Teal square: Namibia."
+    ? "Overall policy index, 2022. Amber square: Finland. Teal circle: Namibia."
     : step === 1
       ? "The overall index and the five fields are separately weighted 0–1 aggregates. They do not add together."
       : "Movement is highlighted because it is the pair’s largest field gap: 0.5272.";
@@ -447,7 +448,13 @@ function setupPairChart() {
     });
   }
   $('#pair-field-filter').addEventListener('change',event=>{pairFieldFilter=event.target.value;renderPairChart()});
-  $('#pair-select').addEventListener('change',event=>selectPair(dataset.pairs.find(p=>pairKey(p)===event.target.value)));
+  const pairSearch=$('#pair-search');
+  const chooseTypedPair=()=>{
+    const match=pairSearchOptions.find(option=>option.label===pairSearch.value);
+    if(match)selectPair(dataset.pairs.find(pair=>pairKey(pair)===match.key));
+  };
+  pairSearch.addEventListener('change',chooseTypedPair);
+  pairSearch.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();chooseTypedPair()}});
   $('#pair-color-legend').innerHTML=dataset.fields.map(f=>`<span><i style="background:${fieldColors[f.key]}"></i>${esc(f.label)}</span>`).join('');
   const slider = $("#tolerance");
   slider.addEventListener("input", () => {
@@ -487,7 +494,7 @@ function setupPairChart() {
     const pair=nearestPair(event.clientX-rect.left,event.clientY-rect.top);
     if(pair)selectPair(pair);
   });
-  // The adjacent native selector exposes every plotted pair to keyboard/touch users.
+  // The adjacent type-ahead exposes every plotted pair to keyboard and touch users.
 
   new ResizeObserver(renderPairChart).observe(canvas);
   renderPairChart();
@@ -538,8 +545,13 @@ function renderPairChart() {
   const qualifying=withinTolerance.filter(pair=>pairFieldFilter==='all'||pair.largestField===pairFieldFilter);
   const sorted=[...qualifying].sort((a,b)=>b.largestGap-a.largestGap||a.overallGap-b.overallGap||a.a-b.a||a.b-b.b);
   const selectedVisible=qualifying.some(p=>pairKey(p)===pairKey(selectedPair));
-  $('#pair-select').innerHTML=(selectedVisible?'':`<option value="${pairKey(selectedPair)}">${esc(countries.get(selectedPair.a).name)} × ${esc(countries.get(selectedPair.b).name)} (outside filter)</option>`)+sorted.map(p=>`<option value="${pairKey(p)}">${esc(countries.get(p.a).name)} × ${esc(countries.get(p.b).name)} · ${esc(fieldLabel(p.largestField))} gap ${format(p.largestGap)}</option>`).join('');
-  $('#pair-select').value=pairKey(selectedPair);
+  const searchable=[selectedPair].concat(sorted.filter(pair=>pairKey(pair)!==pairKey(selectedPair))).map(pair=>({
+    key:pairKey(pair),
+    label:`${countries.get(pair.a).name} × ${countries.get(pair.b).name} · ${fieldLabel(pair.largestField)} gap ${format(pair.largestGap)}${pairKey(pair)===pairKey(selectedPair)&&!selectedVisible?' (outside filter)':''}`
+  }));
+  pairSearchOptions=searchable;
+  $('#pair-options').innerHTML=searchable.map(option=>`<option value="${esc(option.label)}"></option>`).join('');
+  $('#pair-search').value=searchable.find(option=>option.key===pairKey(selectedPair))?.label||`${countries.get(selectedPair.a).name} × ${countries.get(selectedPair.b).name}`;
   $('#pair-selection-note').textContent=selectedVisible?'Changing the selected pair updates this chart and its five-field comparison.':'This selection is outside the current plot filter. Its history remains visible; widen the tolerance or change the field filter to show its dot.';
   pointCache = [];
 
@@ -606,7 +618,7 @@ function renderInspector(pair) {
   }));
   const largest = [...gaps].sort((left, right) => right.gap - left.gap)[0];
   $("#selected-pair-title").textContent = `${a.name} and ${b.name}`;
-  $("#selected-pair-summary").textContent = `Overall gap ${format(pair.overallGap, 4)}. Their largest field difference is ${largest.label.toLowerCase()} (${format(largest.gap, 3)}). Violet circle: ${a.name}. Teal square: ${b.name}.`;
+  $("#selected-pair-summary").textContent = `Overall gap ${format(pair.overallGap, 4)}. Their largest field difference is ${largest.label.toLowerCase()} (${format(largest.gap, 3)}). Amber square: ${a.name}. Teal circle: ${b.name}.`;
   $("#selected-profile").innerHTML = gaps.map((field) => {
     const left = Math.min(field.a, field.b) * 100;
     const width = field.gap * 100;
@@ -655,7 +667,7 @@ function renderExplorerHistory(){
   const a=countries.get(selectedPair.a),b=countries.get(selectedPair.b),year=Number($('#history-year').value);
   $('#pair-history-title').textContent=`${a.name} and ${b.name} · ${fieldLabel(historyMetric)}`;
   $('#history-year-label').textContent=year;
-  $('#pair-history-legend').innerHTML=`<span class="series-label-a">● ${esc(a.name)} · solid line</span><span class="series-label-b">■ ${esc(b.name)} · dashed line</span>`;
+  $('#pair-history-legend').innerHTML=`<span class="series-label-a">■ ${esc(a.name)} · solid line</span><span class="series-label-b">● ${esc(b.name)} · dashed line</span>`;
   $('#pair-history-chart').innerHTML=timelineSVG(selectedPair,historyMetric,year,false);
   $('#pair-history-readout').textContent=[a,b].map(c=>{const r=dataset.histories[c.id]?.find(r=>r.year===year);return `${c.name} · ${year}: ${r?format(r[historyMetric],4):'No observation'}`}).join(' | ');
 }
@@ -674,7 +686,7 @@ function timelineSVG(pair,metric,year,showEvents){
   [a,b].forEach((c,i)=>{
     const rows=dataset.histories[c.id]||[],r=rows.find(r=>r.year===year);
     svg+=`<path class="series-${i?'b':'a'}" d="${stepPath(rows,metric,x,y)}"/>`;
-    if(r)svg+=i?`<rect x="${x(year)-5}" y="${y(r[metric])-5}" width="10" height="10" fill="${colors.namibia}"/>`:`<circle cx="${x(year)}" cy="${y(r[metric])}" r="5" fill="${colors.finland}"/>`;
+    if(r)svg+=i?`<circle cx="${x(year)}" cy="${y(r[metric])}" r="5" fill="${colors.namibia}"/>`:`<rect x="${x(year)-5}" y="${y(r[metric])-5}" width="10" height="10" rx="1" fill="${colors.finland}"/>`;
   });
   return svg+'</svg>';
 }
@@ -699,3 +711,4 @@ init().catch((error) => {
   message.hidden = false;
   message.textContent = "The data could not load. Serve this folder over HTTP rather than opening the file directly.";
 });
+
