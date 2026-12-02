@@ -777,8 +777,9 @@ input[type=range] { accent-color:var(--accent); }
 .document.finland .document-meta span:first-child,.finland-code { color:var(--finland); }
 .document.namibia .document-meta span:first-child,.namibia-code { color:var(--namibia); }
 .movement-codes { margin:34px 0 0; padding:22px 0 8px; border-top:1px solid var(--ink); }
-.raw-code-section { padding:0 0 120px; }
+.raw-code-section { padding:0 0 24px; }
 .raw-code-section .movement-codes { margin:0; }
+.raw-code-section + .documents { padding-top:56px; }
 .movement-codes summary { font-family:Charter,"Bitstream Charter",Georgia,serif; font-size:1.25rem; font-weight:400; }
 .movement-codes h3 { margin-top:30px; font-size:1.15rem; }
 .movement-codes p { max-width:900px; }
@@ -789,7 +790,8 @@ input[type=range] { accent-color:var(--accent); }
 .movement-codes thead th { border-top:1px solid var(--rule-dark); border-bottom:1px solid var(--ink); font-size:.72rem; letter-spacing:.03em; text-transform:uppercase; }
 .movement-codes tbody th { width:24%; font-weight:650; }
 .movement-codes td:nth-child(2),.movement-codes td:nth-child(3) { width:9%; font-size:1rem; font-weight:800; font-variant-numeric:tabular-nums; }
-.movement-change { margin-top:-72px; padding:0 0 128px 26px; border-left:4px solid var(--namibia); }
+.movement-change { margin-top:-72px; padding:0 0 48px 26px; border-left:4px solid var(--namibia); }
+.movement-change + .pair-universe { padding-top:64px; }
 .movement-change h2 { max-width:650px; font-size:clamp(1.9rem,3vw,2.75rem); }
 .movement-change > p:last-child { max-width:680px; margin:1.4rem 0 0; color:var(--muted); }
 .plot-visibility { display:grid; grid-template-columns:auto 1fr; align-items:start; gap:5px 12px; margin:20px 0 24px; padding:16px 18px; border-block:1px solid var(--rule); background:var(--paper); color:var(--muted); font-size:.84rem; line-height:1.45; }
