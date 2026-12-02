@@ -552,7 +552,29 @@ function renderPairChart() {
   pairSearchOptions=searchable;
   $('#pair-options').innerHTML=searchable.map(option=>`<option value="${esc(option.label)}"></option>`).join('');
   $('#pair-search').value=searchable.find(option=>option.key===pairKey(selectedPair))?.label||`${countries.get(selectedPair.a).name} × ${countries.get(selectedPair.b).name}`;
-  $('#pair-selection-note').textContent=selectedVisible?'Changing the selected pair updates this chart and its five-field comparison.':'This selection is outside the current plot filter. Its history remains visible; widen the tolerance or change the field filter to show its dot.';
+  const selectedA=countries.get(selectedPair.a);
+  const selectedB=countries.get(selectedPair.b);
+  const toleranceHidden=selectedPair.overallGap>currentTolerance+1e-12;
+  const fieldHidden=pairFieldFilter!=='all'&&selectedPair.largestField!==pairFieldFilter;
+  const requiredTolerance=Math.ceil((selectedPair.overallGap-1e-12)*1000)/1000;
+  const toleranceMaximum=Number($('#tolerance').max);
+  const visibility=$('#pair-visibility');
+  visibility.className=`plot-visibility ${selectedVisible?'is-visible':'is-hidden'}`;
+  if(selectedVisible){
+    visibility.innerHTML=`<strong>Visible on the scatterplot.</strong><span>${esc(selectedA.name)} × ${esc(selectedB.name)} meets “within ${currentTolerance.toFixed(3)}” and the current field filter. Its point has a dark outline.</span>`;
+  }else{
+    const reasons=[];
+    if(toleranceHidden){
+      reasons.push(requiredTolerance<=toleranceMaximum
+        ? `Set “within” to at least ${requiredTolerance.toFixed(3)} to show it.`
+        : `It would require “within ${requiredTolerance.toFixed(3)}”; this close-pair control stops at ${toleranceMaximum.toFixed(3)}.`);
+    }else{
+      reasons.push(`Its overall-score gap already meets “within ${currentTolerance.toFixed(3)}.”`);
+    }
+    if(fieldHidden)reasons.push(`Choose “All largest-gap fields” or “${fieldLabel(selectedPair.largestField)}” in the field filter.`);
+    visibility.innerHTML=`<strong>Not shown on the scatterplot.</strong><span>${esc(selectedA.name)} × ${esc(selectedB.name)} has an overall-score gap of ${format(selectedPair.overallGap,4)}. ${esc(reasons.join(' '))}</span>`;
+  }
+  $('#pair-selection-note').textContent=selectedVisible?'The selected pair is outlined in the scatterplot above.':'The historical comparison still updates even when the selected pair is outside the scatterplot.';
   pointCache = [];
 
   qualifying.forEach((pair) => {

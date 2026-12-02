@@ -777,6 +777,8 @@ input[type=range] { accent-color:var(--accent); }
 .document.finland .document-meta span:first-child,.finland-code { color:var(--finland); }
 .document.namibia .document-meta span:first-child,.namibia-code { color:var(--namibia); }
 .movement-codes { margin:34px 0 0; padding:22px 0 8px; border-top:1px solid var(--ink); }
+.raw-code-section { padding:0 0 120px; }
+.raw-code-section .movement-codes { margin:0; }
 .movement-codes summary { font-family:Charter,"Bitstream Charter",Georgia,serif; font-size:1.25rem; font-weight:400; }
 .movement-codes h3 { margin-top:30px; font-size:1.15rem; }
 .movement-codes p { max-width:900px; }
@@ -787,6 +789,15 @@ input[type=range] { accent-color:var(--accent); }
 .movement-codes thead th { border-top:1px solid var(--rule-dark); border-bottom:1px solid var(--ink); font-size:.72rem; letter-spacing:.03em; text-transform:uppercase; }
 .movement-codes tbody th { width:24%; font-weight:650; }
 .movement-codes td:nth-child(2),.movement-codes td:nth-child(3) { width:9%; font-size:1rem; font-weight:800; font-variant-numeric:tabular-nums; }
+.movement-change { margin-top:-72px; padding:0 0 128px 26px; border-left:4px solid var(--namibia); }
+.movement-change h2 { max-width:650px; font-size:clamp(1.9rem,3vw,2.75rem); }
+.movement-change > p:last-child { max-width:680px; margin:1.4rem 0 0; color:var(--muted); }
+.plot-visibility { display:grid; grid-template-columns:auto 1fr; align-items:start; gap:5px 12px; margin:20px 0 24px; padding:16px 18px; border-block:1px solid var(--rule); background:var(--paper); color:var(--muted); font-size:.84rem; line-height:1.45; }
+.plot-visibility::before { grid-row:1 / span 2; width:10px; height:10px; margin-top:.32rem; border-radius:50%; background:var(--rule-dark); content:""; }
+.plot-visibility strong { color:var(--ink); font-weight:700; }
+.plot-visibility.is-visible::before { background:var(--namibia); }
+.plot-visibility.is-hidden { background:#f8eee7; }
+.plot-visibility.is-hidden::before { background:var(--finland); }
 .mini-dot { border-radius:1px; background:var(--finland); }
 .mini-dot.b { border-radius:50%; background:var(--namibia); }
 .methods-grid h3:not(:first-child) { margin-top:28px; }
@@ -805,6 +816,7 @@ input[type=range] { accent-color:var(--accent); }
  .mini-row { grid-template-columns:88px minmax(0,1fr) 46px; gap:10px; }
  .mini-values { display:block; font-size:.68rem; }
  .timeline-chart { min-height:0; }
+ .movement-change { margin-top:-48px; padding-left:18px; }
 }
 .custom-pair-picker { margin:18px 0; border-block:1px solid var(--rule); padding:16px 0; font-size:.9rem; }
 .custom-pair-picker summary { cursor:pointer; font-weight:600; }
