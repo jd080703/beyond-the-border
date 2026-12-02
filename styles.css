@@ -376,12 +376,55 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .map-inspector p { color: var(--muted); }
 
 .story-intro {
-  padding: 100px 0 70px;
-  font-family: Charter, "Bitstream Charter", Georgia, serif;
-  font-size: clamp(1.16rem, 1.85vw, 1.4rem);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 720px;
+  min-height: clamp(720px, 90svh, 960px);
+  padding: 38px 0 24px;
+  overflow: hidden;
+  color: #fff;
+  background: #201e28;
 }
 
-.story-intro p { margin: 0 0 1.4rem; }
+.story-photos,
+.story-intro::after { position: absolute; inset: 0; pointer-events: none; }
+.story-photos { z-index: -2; display: grid; grid-template-columns: 1fr 1fr; }
+.story-photos img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; }
+.story-photo-finland { object-position: 28% 45%; }
+.story-photo-namibia { object-position: 50% 40%; }
+.story-intro::after {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(15 12 23 / 58%), rgb(15 12 23 / 68%) 45%, rgb(15 12 23 / 78%));
+}
+.story-country-labels,
+.story-photo-credits { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding-inline: clamp(24px, 4vw, 64px); }
+.story-country-labels { font-size: .8rem; font-weight: 650; letter-spacing: .2em; text-transform: uppercase; }
+.story-country-labels span:nth-child(2) { padding-left: 10px; }
+.story-intro-copy {
+  width: min(calc(100% - 48px), 760px);
+  padding-block: 100px;
+  font-family: Charter, "Bitstream Charter", Georgia, serif;
+  font-size: clamp(1.2rem, 1.85vw, 1.6rem);
+  line-height: 1.6;
+  text-shadow: 0 2px 20px rgb(0 0 0 / 25%);
+}
+.story-intro-copy p { margin: 0 0 1.4rem; }
+.story-intro-copy p:last-child { margin-bottom: 0; }
+.story-photo-credits { font-size: .68rem; line-height: 1.5; }
+.story-photo-credits p { margin: 0; }
+.story-photo-credits a:hover { color: #fff; text-decoration-thickness: 2px; }
+.story-photo-credits a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.story-photo-credits .story-photo-note { grid-column: 1 / -1; font-size: .65rem; }
+@media (max-width: 600px) {
+  .story-intro { min-height: 760px; padding-top: 28px; }
+  .story-intro-copy { padding-block: 80px; font-size: 1.2rem; }
+  .story-photo-finland { object-position: 25% 45%; }
+  .story-country-labels, .story-photo-credits { gap: 16px; }
+}
 
 .scrolly {
   display: grid;
