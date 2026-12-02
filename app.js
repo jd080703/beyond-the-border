@@ -4,7 +4,10 @@ const esc = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[character]));
 const format = (value, digits = 3) => Number(value).toFixed(digits);
-const colors = { finland: "#282a27", namibia: "#79566c", highlight: "#79566c" };
+const colors = { finland: "#6941b5", namibia: "#007a78", highlight: "#6941b5" };
+const fieldColors = {access:'#6847b0',services:'#007d88',livelihoods:'#b66c14',movement:'#b34571',participation:'#496da5'};
+let pairFieldFilter='all';
+let historyMetric='total';
 
 let dataset;
 let worldGeo;
@@ -22,13 +25,8 @@ let heroPointCache = [];
 let hoveredPair = null;
 
 async function init() {
-  const [dataResponse, geoResponse] = await Promise.all([
-    fetch("data/dwrap.json"),
-    fetch("data/world-simplified.geojson")
-  ]);
-  if (!dataResponse.ok || !geoResponse.ok) throw new Error("The project data did not load.");
-  dataset = await dataResponse.json();
-  worldGeo = await geoResponse.json();
+  const read=async(name,path)=>{const embedded=document.getElementById('embedded-'+name);if(embedded)return JSON.parse(embedded.textContent);const response=await fetch(path);if(!response.ok)throw new Error('Cannot load '+path);return response.json()};
+  [dataset,worldGeo]=await Promise.all([read('dwrap','data/dwrap.json'),read('world','data/world-simplified.geojson')]);
   countries = new Map(dataset.countries.map((country) => [country.id, country]));
   finland = dataset.countries.find((country) => country.name === "Finland");
   namibia = dataset.countries.find((country) => country.name === "Namibia");
@@ -42,6 +40,7 @@ async function init() {
   setupPairChart();
   setupTimeline();
   renderInspector(selectedPair);
+  setupExplorerHistory();
 }
 
 function setupHeroCloud() {
@@ -129,11 +128,15 @@ function renderHeroCloud() {
     return { country, x: x(country.total), y: center + jitter * band * 2 };
   });
 
-  context.fillStyle = "rgba(58, 60, 57, 0.38)";
+  // Position and sequential color encode the same overall score.
   heroPointCache.forEach((point) => {
+    const focus=point.country.id===finland.id||point.country.id===namibia.id;
+    context.fillStyle=point.country.id===finland.id?colors.finland:point.country.id===namibia.id?colors.namibia:scoreColor(point.country.total);
     context.beginPath();
-    context.arc(point.x, point.y, 3.1, 0, Math.PI * 2);
+    if(point.country.id===namibia.id)context.rect(point.x-4.5,point.y-4.5,9,9);
+    else context.arc(point.x,point.y,focus?5:3.7,0,Math.PI*2);
     context.fill();
+    context.strokeStyle=focus?'#fff':'rgba(72,48,116,.4)';context.lineWidth=focus?1.5:.6;context.stroke();
   });
   const zeroCount = dataset.countries.filter((country) => country.total === 0).length;
   context.fillStyle = "#79566c";
@@ -245,8 +248,8 @@ function showMapTooltip(event) {
 }
 
 function scoreColor(value) {
-  const start = [238, 233, 237];
-  const end = [85, 60, 76];
+  const start = [235, 227, 249];
+  const end = [74, 38, 139];
   const t = Math.max(0, Math.min(1, value));
   const rgb = start.map((channel, index) => Math.round(channel + (end[index] - channel) * t));
   return `rgb(${rgb.join(",")})`;
@@ -391,7 +394,7 @@ function renderStoryStep(step) {
     const emphasized = step !== 2 || key === "movement" || isTotal;
     const opacity = visible ? (emphasized ? 1 : 0.18) : 0;
     group.style.opacity = opacity;
-    group.style.transition = "opacity 260ms ease, transform 500ms cubic-bezier(.2,.75,.3,1)";
+    group.style.transition = matchMedia("(prefers-reduced-motion: reduce)").matches ? "none" : "opacity 260ms ease, transform 500ms cubic-bezier(.2,.75,.3,1)";
     group.setAttribute("transform", `translate(0 ${y})`);
 
     const left = Math.min(storyX(row.a), storyX(row.b));
@@ -414,7 +417,7 @@ function renderStoryStep(step) {
   });
 
   $("#story-caption").textContent = step === 0
-    ? "Overall policy index, 2022. Dark circle: Finland. Plum square: Namibia."
+    ? "Overall policy index, 2022. Violet circle: Finland. Teal square: Namibia."
     : step === 1
       ? "The overall index and the five fields are separately weighted 0–1 aggregates. They do not add together."
       : "Movement is highlighted because it is the pair’s largest field gap: 0.5272.";
@@ -435,6 +438,17 @@ function setupStoryObserver() {
 }
 
 function setupPairChart() {
+  for(const key of ['a','b']){
+    $('#country-'+key).innerHTML=dataset.countries.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    $('#country-'+key).addEventListener('change',()=>{
+      const a=Number($('#country-a').value),b=Number($('#country-b').value);
+      const pair=dataset.pairs.find(p=>(p.a===a&&p.b===b)||(p.a===b&&p.b===a));
+      if(pair)selectPair({...pair,a,b});
+    });
+  }
+  $('#pair-field-filter').addEventListener('change',event=>{pairFieldFilter=event.target.value;renderPairChart()});
+  $('#pair-select').addEventListener('change',event=>selectPair(dataset.pairs.find(p=>pairKey(p)===event.target.value)));
+  $('#pair-color-legend').innerHTML=dataset.fields.map(f=>`<span><i style="background:${fieldColors[f.key]}"></i>${esc(f.label)}</span>`).join('');
   const slider = $("#tolerance");
   slider.addEventListener("input", () => {
     currentTolerance = Number(slider.value);
@@ -468,19 +482,12 @@ function setupPairChart() {
     tooltip.hidden = true;
     canvas.style.cursor = "default";
   });
-  canvas.addEventListener("click", () => {
-    if (!hoveredPair) return;
-    selectedPair = hoveredPair;
-    renderInspector(selectedPair);
-    renderPairChart();
+  canvas.addEventListener("click", (event) => {
+    const rect=canvas.getBoundingClientRect();
+    const pair=nearestPair(event.clientX-rect.left,event.clientY-rect.top);
+    if(pair)selectPair(pair);
   });
-  canvas.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    selectedPair = dataset.focus.pair;
-    renderInspector(selectedPair);
-    renderPairChart();
-  });
+  // The adjacent native selector exposes every plotted pair to keyboard/touch users.
 
   new ResizeObserver(renderPairChart).observe(canvas);
   renderPairChart();
@@ -522,9 +529,20 @@ function renderPairChart() {
     context.fillText(tick.toFixed(1), px, height - 10);
   });
 
-  const qualifying = dataset.pairs.filter((pair) => pair.overallGap <= currentTolerance + 1e-12);
+  for(const key of ['a','b']){
+    const select=$('#country-'+key),other=selectedPair[key==='a'?'b':'a'];
+    select.value=selectedPair[key];
+    for(const option of select.options)option.disabled=Number(option.value)===other;
+  }
+  const withinTolerance=dataset.pairs.filter(pair=>pair.overallGap<=currentTolerance);
+  const qualifying=withinTolerance.filter(pair=>pairFieldFilter==='all'||pair.largestField===pairFieldFilter);
+  const sorted=[...qualifying].sort((a,b)=>b.largestGap-a.largestGap||a.overallGap-b.overallGap||a.a-b.a||a.b-b.b);
+  const selectedVisible=qualifying.some(p=>pairKey(p)===pairKey(selectedPair));
+  $('#pair-select').innerHTML=(selectedVisible?'':`<option value="${pairKey(selectedPair)}">${esc(countries.get(selectedPair.a).name)} × ${esc(countries.get(selectedPair.b).name)} (outside filter)</option>`)+sorted.map(p=>`<option value="${pairKey(p)}">${esc(countries.get(p.a).name)} × ${esc(countries.get(p.b).name)} · ${esc(fieldLabel(p.largestField))} gap ${format(p.largestGap)}</option>`).join('');
+  $('#pair-select').value=pairKey(selectedPair);
+  $('#pair-selection-note').textContent=selectedVisible?'Changing the selected pair updates this chart and its five-field comparison.':'This selection is outside the current plot filter. Its history remains visible; widen the tolerance or change the field filter to show its dot.';
   pointCache = [];
-  context.fillStyle = "rgba(68, 72, 68, 0.36)";
+
   qualifying.forEach((pair) => {
     const a = countries.get(pair.a);
     const b = countries.get(pair.b);
@@ -532,8 +550,8 @@ function renderPairChart() {
     const py = y(pair.largestGap);
     pointCache.push({ x: px, y: py, pair });
     context.beginPath();
-    context.arc(px, py, 2.3, 0, Math.PI * 2);
-    context.fill();
+    context.arc(px, py, 3.2, 0, Math.PI * 2);
+    context.fillStyle=fieldColors[pair.largestField];context.globalAlpha=.62;context.fill();context.globalAlpha=1;
   });
 
   const focus = qualifying.find((pair) => pairKey(pair) === pairKey(dataset.focus.pair));
@@ -542,7 +560,7 @@ function renderPairChart() {
   if (chosen) drawSpecialPair(context, chosen, x, y, "#20211f", 7.5, true);
 
   const substantial = qualifying.filter((pair) => pair.largestGap >= 0.25).length;
-  $("#pair-count").textContent = `${qualifying.length.toLocaleString()} pairs qualify. ${substantial.toLocaleString()} differ by at least 0.25 in one or more fields.`;
+  $("#pair-count").textContent = `${withinTolerance.length.toLocaleString()} pairs meet the overall-score tolerance; ${qualifying.length.toLocaleString()} are shown by the field filter. ${substantial.toLocaleString()} shown pairs differ by at least 0.25 in a field.`;
 }
 
 function drawSpecialPair(context, pair, x, y, color, radius, ring) {
@@ -588,7 +606,7 @@ function renderInspector(pair) {
   }));
   const largest = [...gaps].sort((left, right) => right.gap - left.gap)[0];
   $("#selected-pair-title").textContent = `${a.name} and ${b.name}`;
-  $("#selected-pair-summary").textContent = `Overall gap ${format(pair.overallGap, 4)}. Their largest field difference is ${largest.label.toLowerCase()} (${format(largest.gap, 3)}). Dark circle: ${a.name}. Plum square: ${b.name}.`;
+  $("#selected-pair-summary").textContent = `Overall gap ${format(pair.overallGap, 4)}. Their largest field difference is ${largest.label.toLowerCase()} (${format(largest.gap, 3)}). Violet circle: ${a.name}. Teal square: ${b.name}.`;
   $("#selected-profile").innerHTML = gaps.map((field) => {
     const left = Math.min(field.a, field.b) * 100;
     const width = field.gap * 100;
@@ -615,46 +633,50 @@ function setupTimeline() {
   renderTimeline();
 }
 
-function renderTimeline() {
-  const width = 1100;
-  const height = 450;
-  const margin = { top: 65, right: 125, bottom: 42, left: 55 };
-  const x = (year) => margin.left + ((year - 1951) / (2022 - 1951)) * (width - margin.left - margin.right);
-  const y = (value) => margin.top + (1 - value) * (height - margin.top - margin.bottom);
-  const lines = [
-    { name: "Finland", className: "series-a", data: dataset.focus.history.Finland },
-    { name: "Namibia", className: "series-b", data: dataset.focus.history.Namibia }
-  ];
+function selectPair(pair){
+  if(!pair)return;
+  selectedPair=pair;
+  historyMetric=pair.largestField;
+  $('#pair-history-field').value=historyMetric;
+  renderInspector(pair);renderPairChart();renderExplorerHistory();
+}
 
-  let svg = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Finland and Namibia ${currentMetric === "total" ? "overall" : "movement"} policy scores from 1951 to 2022">`;
-  [0, 0.25, 0.5, 0.75, 1].forEach((tick) => {
-    svg += `<line class="grid-line" x1="${margin.left}" x2="${width - margin.right}" y1="${y(tick)}" y2="${y(tick)}"></line>`;
-    svg += `<text x="${margin.left - 10}" y="${y(tick) + 4}" text-anchor="end" font-size="11">${tick}</text>`;
-  });
-  [1951, 1970, 1990, 2010, 2022].forEach((year) => {
-    svg += `<text x="${x(year)}" y="${height - 12}" text-anchor="middle" font-size="11">${year}</text>`;
-  });
+function setupExplorerHistory(){
+  $('#pair-history-field').addEventListener('change',event=>{historyMetric=event.target.value;renderExplorerHistory()});
+  $('#history-year').addEventListener('input',renderExplorerHistory);
+  renderExplorerHistory();
+}
 
-  const events = [
-    { year: 1999, line1: "Namibia", line2: "Refugees Act" },
-    { year: 2004, line1: "Finland", line2: "Aliens Act" }
-  ];
-  events.forEach((event, index) => {
-    svg += `<line class="event-line" x1="${x(event.year)}" x2="${x(event.year)}" y1="${margin.top}" y2="${height - margin.bottom}"></line>`;
-    svg += `<text class="event-label" x="${x(event.year) + (index ? 8 : -8)}" y="${22 + index * 20}" text-anchor="${index ? "start" : "end"}">${event.line1}, ${event.year}</text>`;
-    svg += `<text x="${x(event.year) + (index ? 8 : -8)}" y="${37 + index * 20}" text-anchor="${index ? "start" : "end"}" font-size="11">${event.line2}</text>`;
-  });
+function renderTimeline(){
+  $('#timeline-chart').innerHTML=timelineSVG(dataset.focus.pair,currentMetric,2022,true);
+}
 
-  lines.forEach((series, index) => {
-    svg += `<path class="${series.className}" d="${stepPath(series.data, currentMetric, x, y)}"></path>`;
-    const latest = series.data[series.data.length - 1];
-    const endpointY = y(latest[currentMetric]);
-    const offset = currentMetric === "total" ? (index ? 17 : -10) : (index ? 4 : 4);
-    svg += `<circle cx="${x(2022)}" cy="${endpointY}" r="4" fill="${index ? colors.namibia : colors.finland}"></circle>`;
-    svg += `<text x="${x(2022) + 10}" y="${endpointY + offset}" fill="${index ? colors.namibia : colors.finland}" font-size="12" font-weight="700">${esc(series.name)} ${format(latest[currentMetric], 3)}</text>`;
+function renderExplorerHistory(){
+  const a=countries.get(selectedPair.a),b=countries.get(selectedPair.b),year=Number($('#history-year').value);
+  $('#pair-history-title').textContent=`${a.name} and ${b.name} · ${fieldLabel(historyMetric)}`;
+  $('#history-year-label').textContent=year;
+  $('#pair-history-legend').innerHTML=`<span class="series-label-a">● ${esc(a.name)} · solid line</span><span class="series-label-b">■ ${esc(b.name)} · dashed line</span>`;
+  $('#pair-history-chart').innerHTML=timelineSVG(selectedPair,historyMetric,year,false);
+  $('#pair-history-readout').textContent=[a,b].map(c=>{const r=dataset.histories[c.id]?.find(r=>r.year===year);return `${c.name} · ${year}: ${r?format(r[historyMetric],4):'No observation'}`}).join(' | ');
+}
+
+function timelineSVG(pair,metric,year,showEvents){
+  const a=countries.get(pair.a),b=countries.get(pair.b);
+  const width=1100,height=420,margin={top:65,right:28,bottom:42,left:55};
+  const x=yr=>margin.left+(yr-1951)/71*(width-margin.left-margin.right);
+  const y=v=>margin.top+(1-v)*(height-margin.top-margin.bottom);
+  let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(a.name)} and ${esc(b.name)} ${esc(fieldLabel(metric))} scores, 1951 to 2022">`;
+  for(const tick of [0,.25,.5,.75,1])svg+=`<line class="grid-line" x1="${margin.left}" x2="${width-margin.right}" y1="${y(tick)}" y2="${y(tick)}"/><text x="${margin.left-10}" y="${y(tick)+4}" text-anchor="end" font-size="17">${tick}</text>`;
+  for(const yr of [1951,1970,1990,2010,2022])svg+=`<text x="${x(yr)}" y="${height-12}" text-anchor="middle" font-size="17">${yr}</text>`;
+  if(showEvents){
+    for(const [i,event] of [{year:1999,name:'Namibia · Refugees Act'},{year:2004,name:'Finland · Aliens Act'}].entries())svg+=`<line class="event-line" x1="${x(event.year)}" x2="${x(event.year)}" y1="65" y2="${height-margin.bottom}"/><text x="${x(event.year)+(i?8:-8)}" y="${24+i*23}" text-anchor="${i?'start':'end'}" font-size="14">${esc(event.name)} · ${event.year}</text>`;
+  }else svg+=`<line class="event-line" x1="${x(year)}" x2="${x(year)}" y1="65" y2="${height-margin.bottom}"/>`;
+  [a,b].forEach((c,i)=>{
+    const rows=dataset.histories[c.id]||[],r=rows.find(r=>r.year===year);
+    svg+=`<path class="series-${i?'b':'a'}" d="${stepPath(rows,metric,x,y)}"/>`;
+    if(r)svg+=i?`<rect x="${x(year)-5}" y="${y(r[metric])-5}" width="10" height="10" fill="${colors.namibia}"/>`:`<circle cx="${x(year)}" cy="${y(r[metric])}" r="5" fill="${colors.finland}"/>`;
   });
-  svg += `</svg>`;
-  $("#timeline-chart").innerHTML = svg;
+  return svg+'</svg>';
 }
 
 function stepPath(rows, metric, x, y) {

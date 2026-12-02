@@ -24,9 +24,14 @@
         <p class="kicker">Refugee and asylum law around the world</p>
         <h1>What does a country promise when it offers refuge?</h1>
         <p class="standfirst">Admission is only the beginning. National law also determines whether a person can remain, attend school, receive health care, work, move freely, own property, or eventually become a citizen.</p>
-        <p class="byline">A visual analysis of the World Bank’s Dataset of World Refugee and Asylum Policies</p>
+        <p class="byline"><strong>Jessica Ding &amp; Yu Ding</strong><br>A visual analysis of the World Bank’s Dataset of World Refugee and Asylum Policies</p>
       </div>
     </section>
+
+<figure class="opening-photo section-wrap">
+ <img src="assets/zaatari-2013.jpg" width="4118" height="2524" alt="An aerial view of rows of shelters and roads at Za’atari refugee camp in Jordan" fetchpriority="high">
+ <figcaption>Za’atari refugee camp, Jordan · 18 July 2013. Photograph: U.S. Department of State, public domain. <a href="https://commons.wikimedia.org/wiki/File:An_Aerial_View_of_the_Za%27atri_Refugee_Camp.jpg" target="_blank" rel="noopener">Source and credit</a>. Context photograph; not Finland or Namibia.</figcaption>
+</figure>
 
     <section id="opening" class="opening-context page-grid">
       <div class="opening-copy">
@@ -44,6 +49,16 @@
       </aside>
     </section>
 
+    <section class="section-wrap field-definitions" aria-label="Policy field definitions"> <div class="field-guide" aria-label="Definitions of the five policy fields">
+  <article><h3>Access to protection</h3><p>Entering the asylum system and securing status: admission, family unity, controls, and legal recourse.</p></article>
+  <article><h3>Services</h3><p>Access to education, public assistance, and healthcare.</p></article>
+  <article><h3>Livelihoods</h3><p>Rights to work, own property, and access land.</p></article>
+  <article><h3>Movement</h3><p>Freedom to move and choose where to live, plus access to identity and travel documents.</p></article>
+  <article><h3>Citizenship &amp; participation</h3><p>Paths to citizenship and rights to participate in political life and associations.</p></article>
+ </div>
+ <p class="definition-note"><strong>What does “liberal” mean here?</strong> Broader rights and fewer restrictions for refugees and asylum seekers under the dataset’s coding rules. It does not refer to a political party or measure how well a policy is implemented. <a href="#scoring">How the scores work</a>.</p>
+    </section>
+
     <section class="score-overview section-wrap" aria-labelledby="score-overview-title">
       <div class="section-heading split-heading">
         <div>
@@ -56,7 +71,7 @@
       <figure class="hero-cloud-wrap">
         <canvas id="hero-cloud" tabindex="0" aria-label="Distribution of 2022 overall refugee-policy scores"></canvas>
         <div id="hero-tooltip" class="chart-tooltip" hidden></div>
-        <figcaption>One dot per country entity. Horizontal position is the 2022 overall index.</figcaption>
+        <figcaption>One dot per country entity. Horizontal position and color show the 2022 overall index; vertical spread only separates dots and has no data meaning. Violet circle: Finland. Teal square: Namibia.</figcaption>
       </figure>
 
       <aside class="scope-note">
@@ -143,7 +158,7 @@
 
     <section class="documents section-wrap" aria-labelledby="law-title">
       <div class="section-heading text-column">
-        <p class="section-label">The source documents</p>
+        <p class="section-label">Case study · the source documents</p>
         <h2 id="law-title">Movement provisions in Finland and Namibia</h2>
         <p>These excerpts explain part of the settlement and movement difference. They do not account for the entire weighted field.</p>
       </div>
@@ -163,13 +178,32 @@
           <a href="https://www.refworld.org/sites/default/files/2024-01/namibia_refugees_recognition_and_control_act_1999.pdf" target="_blank" rel="noopener">Read the act, PDF p. 12</a>
         </article>
       </div>
+    <section class="timeline-section case-timeline" aria-labelledby="timeline-title">
+      <div class="section-heading split-heading">
+        <div>
+          <p class="section-label">Finland and Namibia over time</p>
+          <h2 id="timeline-title">How Finland and Namibia reached similar totals</h2>
+        </div>
+        <p>Compare the overall and movement indices through time. The marked years locate the two cited laws; they do not establish how much each law explains a score change.</p>
+      </div>
+
+      <div class="metric-tabs" role="group" aria-label="Timeline measure">
+        <button type="button" data-metric="total" class="is-active">Overall score</button>
+        <button type="button" data-metric="movement">Movement</button>
+      </div>
+
+      <figure class="timeline-figure">
+        <div class="chart-legend"><span class="series-label-a">● Finland</span><span class="series-label-b">■ Namibia</span></div><div class="timeline-scroll" tabindex="0" aria-label="Finland and Namibia history"><div id="timeline-chart" class="timeline-chart"></div></div>
+        <figcaption>Annual observations are drawn as steps because the dataset carries a coded policy forward until a later legal change. Missing years are left blank. On small screens, scroll the chart sideways to see all years.</figcaption>
+      </figure>
+    </section>
     </section>
 
     <section class="pair-universe section-wrap" aria-labelledby="pairs-title">
       <div class="section-heading split-heading">
         <div>
           <p class="section-label">All close-score pairs in 2022</p>
-          <h2 id="pairs-title">405 similar totals, many different field profiles</h2>
+          <h2 id="pairs-title">Similar totals, different field profiles</h2>
         </div>
         <p>Each dot is a pair of countries with similar overall scores. Its height shows the pair’s largest difference across the five fields.</p>
       </div>
@@ -180,12 +214,18 @@
         <p id="pair-count" aria-live="polite"></p>
       </div>
 
+      <div class="pair-tools">
+        <label for="pair-field-filter">Filter by largest-gap field<select id="pair-field-filter"><option value="all">All largest-gap fields</option><option value="access">Access to protection</option><option value="services">Services</option><option value="livelihoods">Livelihoods</option><option value="movement">Movement</option><option value="participation">Citizenship &amp; participation</option></select></label>
+        <label for="pair-select">Select a pair<select id="pair-select" aria-describedby="pair-selection-note"></select></label>
+      </div>
+      <details class="custom-pair-picker"><summary>Compare any two countries</summary><p>Select any two 2022 entities, even if their overall scores fall outside the scatterplot’s tolerance.</p><div class="pair-tools"><label for="country-a">First country<select id="country-a"></select></label><label for="country-b">Second country<select id="country-b"></select></label></div></details>
+      <div id="pair-color-legend" class="chart-legend"></div>
       <figure class="pair-chart-wrap">
         <div class="y-title">Largest field gap</div>
         <canvas id="pair-chart" tabindex="0" aria-label="Scatterplot of close-score country pairs"></canvas>
         <div id="pair-tooltip" class="chart-tooltip" hidden></div>
         <div class="x-title">Average overall score of the pair</div>
-        <figcaption>Pairs farther up the chart look similar in the total but differ more in at least one field. Finland–Namibia is highlighted.</figcaption>
+        <figcaption>Higher dots have a larger field difference despite similar totals. Color identifies the field with the largest gap; use the field filter to isolate it. The outlined dot is your selection. Finland–Namibia is marked for reference. The pair selector also works by keyboard.</figcaption>
       </figure>
 
       <div class="pair-inspector" aria-live="polite">
@@ -196,27 +236,16 @@
         </div>
         <div id="selected-profile" class="mini-profile"></div>
       </div>
+      <section class="explorer-history" aria-labelledby="pair-history-title">
+        <div class="section-heading"><p class="section-label">Selected pair · historical comparison</p><h3 id="pair-history-title">Historical policy scores</h3><p id="pair-selection-note"></p></div>
+        <div class="pair-tools"><label for="pair-history-field">Compare over time<select id="pair-history-field"><option value="total">Overall score</option><option value="access">Access to protection</option><option value="services">Services</option><option value="livelihoods">Livelihoods</option><option value="movement">Movement</option><option value="participation">Citizenship &amp; participation</option></select></label><label for="history-year">Inspect a year <output id="history-year-label">2022</output><input id="history-year" type="range" min="1951" max="2022" step="1" value="2022"></label></div>
+        <div id="pair-history-legend" class="chart-legend"></div>
+        <div class="timeline-scroll" tabindex="0" aria-label="Selected pair history"><div id="pair-history-chart" class="timeline-chart"></div></div>
+        <p id="pair-history-readout" class="history-readout" aria-live="polite"></p>
+        <p class="chart-caption">On small screens, scroll the chart sideways to see all years. Annual scores use the original workbook values. Missing observations are gaps, never zeros. This explorer does not attach the Finland–Namibia legal excerpts to other pairs.</p>
+      </section>
     </section>
 
-    <section class="timeline-section section-wrap" aria-labelledby="timeline-title">
-      <div class="section-heading split-heading">
-        <div>
-          <p class="section-label">The selected pair over time</p>
-          <h2 id="timeline-title">How Finland and Namibia reached similar totals</h2>
-        </div>
-        <p>Namibia’s overall score rose after its 1999 refugee law. Finland reached its current total after the 2004 Aliens Act. Their movement scores remained far apart.</p>
-      </div>
-
-      <div class="metric-tabs" role="group" aria-label="Timeline measure">
-        <button type="button" data-metric="total" class="is-active">Overall score</button>
-        <button type="button" data-metric="movement">Movement</button>
-      </div>
-
-      <figure class="timeline-figure">
-        <div id="timeline-chart" class="timeline-chart"></div>
-        <figcaption>Annual observations are drawn as steps because the dataset carries a coded policy forward until a later legal change. Missing years are left blank.</figcaption>
-      </figure>
-    </section>
 
     <section id="methods" class="methods section-wrap">
       <div class="section-heading text-column">
@@ -224,25 +253,19 @@
         <h2>How the maps and comparisons were calculated</h2>
       </div>
 
-      <div class="methods-grid">
-        <div>
-          <h3>What is measured</h3>
-          <p>DWRAP codes 54 provisions in national laws and policies. Those provisions are grouped into 14 strands, five fields, and an overall index. Higher scores mean more liberal provisions under the dataset’s coding rules.</p>
-        </div>
-        <div>
-          <h3>What is not measured</h3>
-          <p>The index does not show whether a law is enforced, whether people can use a right in practice, or what conditions refugees experience. A zero can also reflect the absence of a discernible national policy in the source record.</p>
-        </div>
-        <div>
-          <h3>How pairs are found</h3>
-          <p>For 2022, the analysis compares every unordered pair among 198 country entities. A pair qualifies when its overall scores differ by no more than the selected tolerance. The field gap is the largest absolute difference across the five fields.</p>
-        </div>
-        <div>
-          <h3>Why this pair</h3>
-          <p>Finland–Namibia ranks 13th among the 405 pairs within 0.005 when ordered by largest field gap. It is used because the numerical contrast can be followed into identifiable legal provisions, not because it is the most extreme pair.</p>
-        </div>
-      </div>
-
+ <div class="methods-grid">
+ <div><h3 id="scoring">From legal provisions to an index</h3>
+ <p>DWRAP codes 54 provisions on ordinal scales, where a higher code means a more liberal provision. These are grouped into 14 strands, then five fields, then an overall index.</p>
+ <p>At each stage, the authors combine standardized measures using inverse-covariance weighting (ICW). The weights account for how the measures vary together, rather than treating every measure as equally informative. Each index is then scaled to 0–1.</p>
+ <p>We use the published ICW values. The five displayed fields are not percentages or pieces that add up to the overall score; averaging them will not reproduce it. A low value can reflect absent guarantees as well as restrictions, depending on the variable’s coding rule.</p>
+ <p class="small">Source: <a href="https://raw.githubusercontent.com/DY33006/beyond-the-border/f4001edea10c601ed899057ae0dd0df4e12d0b88/data/raw/DWRAP_Technical_Guide_2024.pdf#page=6" target="_blank" rel="noopener">DWRAP Technical Guide, §1.1, printed pp. 5–6</a>. Field definitions: §§3–7.</p>
+ <h3>How the pairs are chosen</h3><p>For 2022, we compare all 19,503 unordered pairs among 198 entities. At the default tolerance of 0.005, 405 pairs qualify. The explorer lets you widen or narrow this threshold. A field gap is the absolute difference between two countries’ scores in that field.</p>
+ <p>The pair selector is ordered by largest field gap, highest first. The scatterplot’s horizontal position is the mean of the two overall scores; its vertical position is the largest of the five field gaps. Ties use the smaller overall gap, then country IDs. This ranks <em>contrasts between pairs</em>, not “best” countries. Finland–Namibia is our opening case because its legal texts allow a closer look.</p>
+ </div>
+ <div><h3>Reading high and low scores</h3><p>Higher means more liberal <em>coded policy</em>. For example, the movement-right variable distinguishes no guarantee (0), a guarantee for recognized individuals (1), and a guarantee for all individuals (2). Other provisions have different scales and conditions.</p>
+ <p>A score of 0.8 does not mean “80% of rights.” Nor does a high score show that protections work in practice. The records end in 2022 and should not be read as a description of current conditions.</p>
+ <h3>What we checked</h3><p>The workbook has 11,628 rows. Removing 144 benchmark rows leaves 11,484 country-year records, covering 205 historical entities and 198 entities in 2022.</p><p>Our checks compare the charts with the original workbook, including field gaps, pair ordering, and annual histories. Calculations use unrounded values; labels are rounded for readability.</p>
+ <h3>What remains unresolved</h3><p>The case study reviews selected movement provisions for Finland and Namibia. Other pairs in the explorer do not have reviewed excerpts on this page. Even in the featured cases, a clause cannot explain the whole field score. We keep the source scores unchanged.</p></div></div>
       <details>
         <summary>Data checks and exclusions</summary>
         <p>The workbook contains 11,628 rows. We remove 144 benchmark rows for the 1951 Convention and 1967 Protocol and the theoretical maximum. That leaves 11,484 country-year observations, 205 historical entities, and 198 entities in 2022. The panel is unbalanced because countries enter and leave the historical record. The map uses present-day boundaries; Yugoslavia is retained in the data totals but is not drawn as a 2022 shape.</p>
@@ -263,7 +286,7 @@
   </main>
 
   <footer>
-    <p>CS448B final project prototype</p>
+    <p>Jessica Ding &amp; Yu Ding · CS448B final project<br>Data through 2022</p>
     <a href="#top">Back to top</a>
   </footer>
 

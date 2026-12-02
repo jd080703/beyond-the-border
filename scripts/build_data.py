@@ -1,167 +1,95 @@
-from __future__ import annotations
+"""Build all charts from the unchanged DWRAP workbook, retaining full precision.
 
-import itertools
-import json
-import re
-import unicodedata
+Usage: python3 scripts/build_data.py --source /path/to/dwrap_index.xlsx [--check]
+The workbook fingerprint is verified before any output is written.
+"""
 from pathlib import Path
+from itertools import combinations
+from collections import defaultdict
+import argparse
+import hashlib
+import json
+import openpyxl
 
-import pandas as pd
-
-
-SOURCE = Path("/Users/jessicading/Downloads/dwrap_index.xlsx")
-OUTPUT = Path(__file__).resolve().parents[1] / "data" / "dwrap.json"
-GEO_SOURCE = Path(__file__).resolve().parents[1] / "data" / "world-simplified.geojson"
-
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE_SHA256 = '87187d76e14346fda546b6e12a60727f0f0728060c03f9aca98681585a3f3b69'
 FIELDS = [
-    ("access", "Access", "access_icw"),
-    ("services", "Services", "services_icw"),
-    ("livelihoods", "Livelihoods", "livelihoods_icw"),
-    ("movement", "Movement", "movement_icw"),
-    ("participation", "Participation", "participation_icw"),
+    ('access', 'Access to protection'),
+    ('services', 'Services'),
+    ('livelihoods', 'Livelihoods'),
+    ('movement', 'Movement'),
+    ('participation', 'Citizenship & participation'),
 ]
-FOCUS = ("Finland", "Namibia")
-MAP_ALIASES = {
-    "Bahamas": "The Bahamas",
-    "Cape Verde": "Cabo Verde",
-    "Cote d'Ivoire": "Ivory Coast",
-    "St. Kitts and Nevis": "Saint Kitts and Nevis",
-    "St. Lucia": "Saint Lucia",
-    "St. Vincent and the Grenadines": "Saint Vincent and the Grenadines",
-    "State of Palestine": "Palestine",
-    "Tanzania": "United Republic of Tanzania",
-    "Türkiye": "Turkey",
-}
 
 
-def number(value: float, digits: int = 9) -> float:
-    return round(float(value), digits)
-
-
-def normalize(value: str) -> str:
-    value = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode()
-    return re.sub(r"[^a-z0-9]+", " ", value.lower()).strip()
-
-
-data = pd.read_excel(SOURCE, sheet_name="Sheet1")
-countries = data.loc[data["ccode"] < 998].copy()
-latest = countries.loc[countries["year"] == 2022].sort_values("country").reset_index(drop=True)
-geo = json.loads(GEO_SOURCE.read_text(encoding="utf-8"))
-geo_names = {normalize(feature["properties"]["name"]): feature["properties"]["name"] for feature in geo["features"]}
-
-
-def map_key(country: str):
-    requested = MAP_ALIASES.get(country, country)
-    return geo_names.get(normalize(requested))
-
-records = []
-for idx, row in latest.iterrows():
-    records.append(
-        {
-            "id": int(idx),
-            "name": row["country"],
-            "code": row["stateabb"],
-            "mapKey": map_key(row["country"]),
-            "policy": None if pd.isna(row["policy"]) else str(row["policy"]),
-            "total": number(row["dwrap_icw"]),
-            "scores": {key: number(row[column]) for key, _, column in FIELDS},
-            "movementCodes": {
-                "move": int(row["move"]),
-                "move_cond": int(row["move_cond"]),
-                "camp": int(row["camp"]),
-                "docs": int(row["docs"]),
-                "docs_fee": int(row["docs_fee"]),
-            },
-        }
-    )
-
-pairs = []
-for left, right in itertools.combinations(records, 2):
-    gaps = {key: abs(left["scores"][key] - right["scores"][key]) for key, _, _ in FIELDS}
-    largest_field = max(gaps, key=gaps.get)
-    pairs.append(
-        {
-            "a": left["id"],
-            "b": right["id"],
-            "overallGap": number(abs(left["total"] - right["total"])),
-            "largestGap": number(gaps[largest_field]),
-            "largestField": largest_field,
-        }
-    )
-
-focus_records = {record["name"]: record for record in records if record["name"] in FOCUS}
-focus_ids = [focus_records[name]["id"] for name in FOCUS]
-focus_pair = next(
-    pair for pair in pairs if {pair["a"], pair["b"]} == set(focus_ids)
-)
-close_pairs = [pair for pair in pairs if pair["overallGap"] <= 0.005]
-focus_rank = 1 + sorted(close_pairs, key=lambda pair: (-pair["largestGap"], pair["overallGap"])) .index(focus_pair)
-
-history = {}
-for country in FOCUS:
-    rows = countries.loc[countries["country"] == country].sort_values("year")
-    history[country] = [
-        {
-            "year": int(row["year"]),
-            "total": number(row["dwrap_icw"]),
-            **{key: number(row[column]) for key, _, column in FIELDS},
-            "policy": None if pd.isna(row["policy"]) else str(row["policy"]),
-        }
-        for _, row in rows.iterrows()
-    ]
-
-map_years = {}
-map_coverage = {}
-for year, year_rows in countries.groupby("year"):
-    mapped = []
-    for _, row in year_rows.iterrows():
-        key = map_key(row["country"])
-        if not key:
-            continue
-        mapped.append(
-            [
-                key,
-                row["country"],
-                number(row["dwrap_icw"]),
-                *[number(row[column]) for _, _, column in FIELDS],
-            ]
-        )
-    map_years[str(int(year))] = mapped
-    map_coverage[str(int(year))] = {
-        "mapped": len(mapped),
-        "total": int(len(year_rows)),
+def build(source):
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == SOURCE_SHA256, 'Unexpected source workbook version'
+    workbook = openpyxl.load_workbook(source, read_only=True, data_only=True)
+    iterator = workbook['Sheet1'].iter_rows(values_only=True)
+    columns = next(iterator)
+    raw = [dict(zip(columns, values)) for values in iterator]
+    workbook.close()
+    rows = [r for r in raw if r['ccode'] not in (998, 999)]
+    latest = sorted((r for r in rows if r['year'] == 2022), key=lambda r: r['country'])
+    crosswalk = json.loads((ROOT / 'data/map-keys.json').read_text())
+    countries = [{
+        'id': int(r['ccode']), 'name': r['country'], 'mapKey': crosswalk.get(r['country']),
+        'policy': r['policy'], 'total': r['dwrap_icw'],
+        'scores': {key: r[key + '_icw'] for key, _ in FIELDS},
+        'movementCodes': {key: int(r[key]) for key in ['move', 'move_cond', 'camp', 'docs', 'docs_fee']},
+    } for r in latest]
+    pairs = []
+    for a, b in combinations(countries, 2):
+        gaps = {key: abs(a['scores'][key] - b['scores'][key]) for key, _ in FIELDS}
+        largest = max(gaps, key=gaps.get)
+        pairs.append({'a': a['id'], 'b': b['id'], 'overallGap': abs(a['total'] - b['total']),
+                      'largestGap': gaps[largest], 'largestField': largest})
+    histories = defaultdict(list)
+    years = defaultdict(list)
+    totals = defaultdict(int)
+    current_ids = {c['id'] for c in countries}
+    for r in rows:
+        observation = {'year': r['year'], 'total': r['dwrap_icw'],
+                       **{key: r[key + '_icw'] for key, _ in FIELDS}}
+        if r['ccode'] in current_ids:
+            histories[str(r['ccode'])].append(observation)
+        year = str(r['year'])
+        totals[year] += 1
+        key = crosswalk.get(r['country'])
+        if key:
+            years[year].append([key, r['country'], r['dwrap_icw']] + [r[f + '_icw'] for f, _ in FIELDS])
+    for series in histories.values():
+        series.sort(key=lambda r: r['year'])
+    for series in years.values():
+        series.sort(key=lambda r: r[1])
+    focus_ids = {c['id'] for c in countries if c['name'] in ('Finland', 'Namibia')}
+    focus_pair = next(p for p in pairs if {p['a'], p['b']} == focus_ids)
+    return {
+        'summary': {'sourceSha256': SOURCE_SHA256, 'rawRows': len(raw),
+                    'excludedBenchmarkRows': len(raw) - len(rows), 'countryYearRows': len(rows),
+                    'historicalEntities': len({r['ccode'] for r in rows}), 'currentEntities': len(countries),
+                    'firstYear': min(r['year'] for r in rows), 'lastYear': max(r['year'] for r in rows),
+                    'possiblePairs': len(pairs), 'qualifyingPairs': sum(p['overallGap'] <= .005 for p in pairs),
+                    'pairTolerance': .005},
+        'fields': [{'key': key, 'label': label} for key, label in FIELDS],
+        'countries': countries, 'pairs': pairs, 'histories': dict(histories),
+        'map': {'columns': ['mapKey', 'country', 'total'] + [key for key, _ in FIELDS],
+                'years': dict(years),
+                'coverage': {y: {'mapped': len(years[y]), 'total': total} for y, total in totals.items()}},
+        'focus': {'pair': focus_pair},
     }
 
-payload = {
-    "summary": {
-        "rawRows": int(len(data)),
-        "benchmarkRows": int((data["ccode"] >= 998).sum()),
-        "countryYearRows": int(len(countries)),
-        "historicalEntities": int(countries["country"].nunique()),
-        "currentEntities": int(len(latest)),
-        "firstYear": int(countries["year"].min()),
-        "lastYear": int(countries["year"].max()),
-        "possiblePairs": int(len(pairs)),
-        "closePairs": int(len(close_pairs)),
-        "pairTolerance": 0.005,
-        "focusRankAmongClosePairs": int(focus_rank),
-    },
-    "fields": [{"key": key, "label": label} for key, label, _ in FIELDS],
-    "countries": records,
-    "pairs": pairs,
-    "map": {
-        "columns": ["mapKey", "country", "total", *[key for key, _, _ in FIELDS]],
-        "years": map_years,
-        "coverage": map_coverage,
-    },
-    "focus": {
-        "names": list(FOCUS),
-        "ids": focus_ids,
-        "pair": focus_pair,
-        "history": history,
-    },
-}
 
-OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-print(f"Wrote {OUTPUT} ({OUTPUT.stat().st_size:,} bytes)")
-
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--source', type=Path, required=True)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    content = (json.dumps(build(args.source), ensure_ascii=False, separators=(',', ':')) + '\n').encode()
+    target = ROOT / 'data/dwrap.json'
+    if args.check:
+        assert target.read_bytes() == content, 'Generated data differs; rebuild and review before publishing'
+        print('PASS: every generated value matches the original workbook.')
+    else:
+        target.write_bytes(content)
+        print(f'Wrote {target} ({len(content):,} bytes)')

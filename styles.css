@@ -669,3 +669,74 @@ footer {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }
 }
+
+/* Presentation update: distinct country identities and quieter reading surfaces. */
+:root {
+  --paper: #f1eef7;
+  --paper-light: #fdfcfe;
+  --ink: #231d2d;
+  --muted: #665e70;
+  --rule: #dfd8e7;
+  --rule-dark: #a99bb8;
+  --accent: #6941b5;
+  --accent-dark: #4a268b;
+  --accent-soft: #ece5f7;
+  --finland: #6941b5;
+  --finland-soft: #eee7f8;
+  --namibia: #007a78;
+  --namibia-soft: #e0f1ee;
+  --highlight: #6941b5;
+}
+.opening-photo { margin-block: 0 64px; }
+.opening-photo img { display:block; width:100%; height:clamp(240px,42vw,500px); object-fit:cover; object-position:center; border-radius:3px; }
+.opening-photo figcaption { max-width:850px; margin-top:12px; color:var(--muted); font-size:.78rem; }
+.field-definitions { padding-bottom:40px; }
+.field-guide { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px; }
+.field-guide article { padding:18px 0; border-top:3px solid var(--accent); }
+.field-guide article:nth-child(2) { border-color:#007d88; }
+.field-guide article:nth-child(3) { border-color:#b66c14; }
+.field-guide article:nth-child(4) { border-color:#b34571; }
+.field-guide article:nth-child(5) { border-color:#496da5; }
+.field-guide h3 { font-size:1rem; line-height:1.35; margin:0 0 12px; }
+.field-guide p,.definition-note { font-size:.9rem; }
+.definition-note { background:var(--accent-soft); padding:20px 24px; margin-top:20px; }
+.chart-legend { display:flex; flex-wrap:wrap; gap:12px 24px; margin:18px 0; font-size:.8rem; }
+.chart-legend span { display:inline-flex; align-items:center; gap:7px; }
+.chart-legend i { display:inline-block; width:10px; height:10px; border-radius:50%; }
+.series-label-a { color:var(--finland); font-weight:600; }
+.series-label-b { color:var(--namibia); font-weight:600; }
+.pair-tools { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:20px; margin:24px 0; }
+.pair-tools label { display:flex; flex-direction:column; gap:9px; font-size:.88rem; font-weight:600; min-width:0; }
+select { font:inherit; color:var(--ink); background:var(--paper-light); border:1px solid var(--rule-dark); padding:12px; border-radius:4px; width:100%; min-width:0; }
+input[type=range] { accent-color:var(--accent); }
+:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+.case-timeline { margin-top:48px; padding:40px 28px!important; border-radius:4px; }
+.case-timeline .section-heading { margin-bottom:24px; }
+.case-timeline h2 { font-size:clamp(1.8rem,3vw,2.6rem); }
+.explorer-history { border-top:1px solid var(--rule); margin-top:50px; padding-top:40px; }
+.explorer-history .section-heading { margin-bottom:20px; }
+.explorer-history h3 { font-family:Georgia,serif; font-size:clamp(1.6rem,3vw,2.3rem); line-height:1.2; }
+.timeline-scroll { overflow-x:auto; }
+.timeline-chart { min-height:0; min-width:650px; }
+.history-readout { padding:14px 18px; background:var(--paper); font-size:.85rem; font-variant-numeric:tabular-nums; }
+.chart-caption { font-size:.8rem; color:var(--muted); }
+.map-legend i { background:linear-gradient(90deg,#ebe3f9,#4a268b); }
+.methods-grid h3:not(:first-child) { margin-top:28px; }
+@media(max-width:850px) {
+ .field-guide { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .pair-tools { grid-template-columns:1fr; }
+ .case-timeline { padding:28px 18px!important; }
+}
+@media(max-width:560px) {
+ .field-guide { grid-template-columns:1fr; gap:0; }
+ .opening-photo { margin-bottom:36px; }
+ .chart-legend { gap:10px 16px; }
+ .mini-row { grid-template-columns:88px minmax(0,1fr) 46px; gap:10px; }
+ .mini-values { display:block; font-size:.68rem; }
+ .timeline-chart { min-height:0; }
+}
+.custom-pair-picker { margin:18px 0; border-block:1px solid var(--rule); padding:16px 0; font-size:.9rem; }
+.custom-pair-picker summary { cursor:pointer; font-weight:600; }
+.custom-pair-picker p { color:var(--muted); }
+.custom-pair-picker .pair-tools { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:560px) { .custom-pair-picker .pair-tools { grid-template-columns:1fr; } }
