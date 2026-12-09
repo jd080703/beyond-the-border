@@ -802,6 +802,7 @@ input[type=range] { accent-color:var(--accent); }
 .plot-visibility.is-hidden::before { background:var(--finland); }
 .mini-dot { border-radius:1px; background:var(--finland); }
 .mini-dot.b { border-radius:50%; background:var(--namibia); }
+#map-profile .mini-dot { border-radius:50%; background:var(--accent); }
 .methods-grid h3:not(:first-child) { margin-top:28px; }
 @media(max-width:850px) {
  .opening-hero { grid-template-columns:1fr; }
