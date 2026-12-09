@@ -4,6 +4,10 @@ const esc = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[character]));
 const format = (value, digits = 3) => Number(value).toFixed(digits);
+const percentDifference = (a, b) => {
+  const mean = (a + b) / 2;
+  return `${format(mean === 0 ? 0 : Math.abs(a - b) / mean * 100, 1)}%`;
+};
 const colors = { finland: "#b85c24", namibia: "#007a78", highlight: "#6941b5" };
 const fieldColors = {access:'#6847b0',services:'#007d88',livelihoods:'#b66c14',movement:'#b34571',participation:'#496da5'};
 let pairFieldFilter='all';
@@ -11,6 +15,7 @@ let historyMetric='total';
 
 let dataset;
 let worldGeo;
+let policyCodes;
 let countries;
 let finland;
 let namibia;
@@ -27,10 +32,17 @@ let pairSearchOptions = [];
 
 async function init() {
   const read=async(name,path)=>{const embedded=document.getElementById('embedded-'+name);if(embedded)return JSON.parse(embedded.textContent);const response=await fetch(path);if(!response.ok)throw new Error('Cannot load '+path);return response.json()};
-  [dataset,worldGeo]=await Promise.all([read('dwrap','data/dwrap.json'),read('world','data/world-simplified.geojson')]);
+  [dataset, worldGeo, policyCodes] = await Promise.all([
+    read('dwrap', 'data/dwrap.json'),
+    read('world', 'data/world-simplified.geojson'),
+    read('policy-codes', 'data/policy-codes-2022.json').catch(() => null)
+  ]);
+  if (policyCodes?.sourceSha256 !== dataset.summary.sourceSha256) policyCodes = null;
   countries = new Map(dataset.countries.map((country) => [country.id, country]));
   finland = dataset.countries.find((country) => country.name === "Finland");
   namibia = dataset.countries.find((country) => country.name === "Namibia");
+  const casePercent = $("#case-movement-percent");
+  if (casePercent) casePercent.textContent = percentDifference(finland.scores.movement, namibia.scores.movement);
   selectedPair = dataset.focus.pair;
   selectedMapKey = finland.mapKey;
 
@@ -638,14 +650,15 @@ function renderInspector(pair) {
     b: b.scores[field.key],
     gap: Math.abs(a.scores[field.key] - b.scores[field.key])
   }));
-  const largest = [...gaps].sort((left, right) => right.gap - left.gap)[0];
+  const largest = gaps.find((field) => field.key === pair.largestField);
   $("#selected-pair-title").textContent = `${a.name} and ${b.name}`;
   $("#selected-pair-summary").textContent = `Overall gap ${format(pair.overallGap, 4)}. Their largest field difference is ${largest.label.toLowerCase()} (${format(largest.gap, 3)}). Amber square: ${a.name}. Teal circle: ${b.name}.`;
   $("#selected-profile").innerHTML = gaps.map((field) => {
+    const isLargest = field.key === largest.key;
     const left = Math.min(field.a, field.b) * 100;
     const width = field.gap * 100;
-    return `<div class="mini-row ${field.key === largest.key ? "is-largest" : ""}">
-      <span>${esc(field.label)}</span>
+    return `<div class="mini-row ${isLargest ? "is-largest" : ""}">
+      <span>${esc(field.label)}${isLargest ? `<small class="mini-percent-gap">${percentDifference(field.a, field.b)} difference</small>` : ""}</span>
       <div class="mini-track" aria-label="${esc(field.label)}: ${esc(a.name)} ${format(field.a)}, ${esc(b.name)} ${format(field.b)}">
         <i class="mini-gap" style="left:${left}%;width:${width}%"></i>
         <i class="mini-dot" style="left:${field.a * 100}%"></i>
@@ -654,6 +667,37 @@ function renderInspector(pair) {
       <span class="mini-values">${format(field.a)}<br>${format(field.b)}</span>
     </div>`;
   }).join("");
+  renderPairPolicyCodes(a, b, largest);
+}
+
+function renderPairPolicyCodes(a, b, field) {
+  const content = $("#pair-policy-codes-content");
+  if (!content) return;
+  $("#pair-policy-codes-summary").textContent = `See the raw ${field.label.toLowerCase()} codes`;
+  const definition = policyCodes?.fields?.[field.key];
+  const left = policyCodes?.countries?.[a.id]?.[field.key];
+  const right = policyCodes?.countries?.[b.id]?.[field.key];
+  if (!definition || !left || !right) {
+    content.textContent = "The 2022 provision codes are unavailable for this pair.";
+    return;
+  }
+
+  const rows = definition.provisions.map(([, label, meanings], index) => {
+    const aCode = left[index];
+    const bCode = right[index];
+    const descriptions = [...new Set([aCode, bCode])].sort((x, y) => x - y).map((code) => (
+      code == null ? "<div>— No code in the workbook</div>"
+        : `<div><strong>${code}</strong> ${esc(meanings[code])}</div>`
+    )).join("");
+    return `<tr><th scope="row">${esc(label)}</th><td class="series-label-a">${aCode ?? "—"}</td><td class="series-label-b">${bCode ?? "—"}</td><td>${descriptions}</td></tr>`;
+  }).join("");
+  content.innerHTML = `
+    <p>These ${definition.provisions.length} provisions make up the field in 2022. Each code describes a rule on paper. DWRAP combines the codes into a weighted field score.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="${esc(field.label)} codes for ${esc(a.name)} and ${esc(b.name)}">
+      <table><thead><tr><th scope="col">DWRAP provision</th><th scope="col" class="series-label-a">${esc(a.name)}</th><th scope="col" class="series-label-b">${esc(b.name)}</th><th scope="col">What the codes mean</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+    </div>
+    <p class="code-source">Definitions from the <a href="${esc(definition.source)}" target="_blank" rel="noopener">DWRAP Technical Guide</a>.</p>`;
 }
 
 function setupTimeline() {

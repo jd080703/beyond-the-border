@@ -154,7 +154,7 @@
         <article class="step" data-step="2">
           <p class="section-label">Largest difference</p>
           <h2>Movement separates them most.</h2>
-          <p>The movement-field scores are 0.887 for Finland and 0.360 for Namibia, a gap of 0.527. That is more than 350 times larger than the gap between their overall scores.</p>
+          <p>The movement-field scores are 0.887 for Finland and 0.360 for Namibia. The gap of 0.527 is an <strong id="case-movement-percent">84.6%</strong> difference relative to the two scores’ average.</p>
         </article>
 
         <article class="step" data-step="3">
@@ -274,9 +274,14 @@
           <p class="section-label">Selected pair</p>
           <h3 id="selected-pair-title">Finland and Namibia</h3>
           <p id="selected-pair-summary"></p>
+          <p class="pair-percent-note">Percentage difference is the gap divided by the two scores’ average.</p>
         </div>
         <div id="selected-profile" class="mini-profile"></div>
       </div>
+      <details id="pair-policy-codes" class="movement-codes">
+        <summary id="pair-policy-codes-summary">See the raw policy codes</summary>
+        <div id="pair-policy-codes-content"></div>
+      </details>
       <section class="explorer-history" aria-labelledby="pair-history-title">
         <div class="section-heading"><p class="section-label">Selected pair · historical comparison</p><h3 id="pair-history-title">Historical policy scores</h3><p id="pair-selection-note"></p></div>
         <div class="pair-tools"><label for="pair-history-field">Compare over time<select id="pair-history-field"><option value="total">Overall score</option><option value="access">Access to protection</option><option value="services">Services</option><option value="livelihoods">Livelihoods</option><option value="movement">Movement</option><option value="participation">Citizenship &amp; participation</option></select></label><label for="history-year">Inspect a year <output id="history-year-label">2022</output><input id="history-year" type="range" min="1951" max="2022" step="1" value="2022"></label></div>
@@ -287,6 +292,10 @@
       </section>
     </section>
 
+    <section class="project-takeaway text-column" aria-labelledby="takeaway-title">
+      <h2 id="takeaway-title">What a similar score can hide</h2>
+      <p>When refugees struggle to find work, the law can affect both whether they can take a job and whether they can travel to where the jobs are. Countries with similar overall scores can take very different approaches to both. Comparing the protections separately helps us see which legal barriers to investigate and which rules a reform might need to change.</p>
+    </section>
 
     <section id="methods" class="methods section-wrap">
       <div class="section-heading text-column">
@@ -302,6 +311,7 @@
  <p class="small">Source: <a href="https://datacatalogfiles.worldbank.org/ddh-published/0066171/2/DR0094307/DWRAP_Tech%20Guide_Sep2024.pdf#page=6" target="_blank" rel="noopener">DWRAP Technical Guide, §1.1, printed pp. 5–6</a>. Field definitions: §§3–7.</p>
  <h3>How the pairs are chosen</h3><p>For 2022, we compare all 19,503 unordered pairs among 198 entities. At the default tolerance of 0.005, 405 pairs qualify. The explorer lets you widen or narrow this threshold. A field gap is the absolute difference between two countries’ scores in that field.</p>
  <p>The pair selector is ordered by largest field gap, highest first. The scatterplot’s horizontal position is the mean of the two overall scores; its vertical position is the largest of the five field gaps. Ties use the smaller overall gap, then country IDs. This ranks <em>contrasts between pairs</em>, not “best” countries. Finland–Namibia is our opening case because its legal texts allow a closer look.</p>
+ <p>For the largest field gap, we also show the percentage difference: the absolute gap divided by the mean of the two field scores, multiplied by 100. Equal scores have a 0% difference. The raw-code table uses the 2022 workbook row for each selected country.</p>
  </div>
  <div><h3>Reading high and low scores</h3><p>Higher means more liberal <em>coded policy</em>. For example, the movement-right variable distinguishes no guarantee (0), a guarantee for recognized individuals (1), and a guarantee for all individuals (2). Other provisions have different scales and conditions.</p>
  <p>A score of 0.8 does not mean “80% of rights.” Nor does a high score show that protections work in practice. The records end in 2022 and should not be read as a description of current conditions.</p>

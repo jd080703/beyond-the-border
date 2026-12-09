@@ -803,6 +803,15 @@ input[type=range] { accent-color:var(--accent); }
 .mini-dot { border-radius:1px; background:var(--finland); }
 .mini-dot.b { border-radius:50%; background:var(--namibia); }
 #map-profile .mini-dot { border-radius:50%; background:var(--accent); }
+.mini-percent-gap { display:block; margin-top:.2rem; color:var(--accent-dark); line-height:1.35; }
+.pair-inspector .pair-percent-note { margin:.7rem 0 0; font-size:.8rem; }
+#pair-policy-codes { margin-top:24px; }
+#pair-policy-codes + .explorer-history { margin-top:32px; }
+#pair-policy-codes td:last-child div + div { margin-top:.4rem; }
+#pair-policy-codes td:last-child strong { display:inline-block; min-width:1.1rem; }
+.project-takeaway { padding:0 0 clamp(48px, 8vw, 96px); }
+.project-takeaway h2 { margin:0 0 .75rem; font-size:clamp(1.9rem, 3vw, 2.75rem); }
+.project-takeaway p { margin:0; }
 .methods-grid h3:not(:first-child) { margin-top:28px; }
 @media(max-width:850px) {
  .opening-hero { grid-template-columns:1fr; }
