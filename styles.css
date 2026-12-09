@@ -809,9 +809,11 @@ input[type=range] { accent-color:var(--accent); }
 #pair-policy-codes + .explorer-history { margin-top:32px; }
 #pair-policy-codes td:last-child div + div { margin-top:.4rem; }
 #pair-policy-codes td:last-child strong { display:inline-block; min-width:1.1rem; }
-.project-takeaway { padding:0 0 clamp(48px, 8vw, 96px); }
+.pair-universe { padding-bottom:clamp(32px, 4vw, 48px); }
+.project-takeaway { padding-bottom:clamp(24px, 3vw, 40px); }
 .project-takeaway h2 { margin:0 0 .75rem; font-size:clamp(1.9rem, 3vw, 2.75rem); }
-.project-takeaway p { margin:0; }
+.project-takeaway > p:last-child { max-width:var(--text-width); margin:0; }
+.project-takeaway + .methods { padding-top:clamp(32px, 4vw, 48px); }
 .methods-grid h3:not(:first-child) { margin-top:28px; }
 @media(max-width:850px) {
  .opening-hero { grid-template-columns:1fr; }
