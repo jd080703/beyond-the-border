@@ -34,18 +34,6 @@ https://raw.githubusercontent.com/DY33006/beyond-the-border/f4001edea10c601ed899
 
 `data/map-keys.json` retains the production site's reviewed country-to-shape mapping. `scripts/simplify_geo.py` and the existing Natural Earth geometry are unchanged. Historical map boundaries are present-day references, not historical territorial claims.
 
-## Visual sequence
-
-1. Context photograph, five field definitions, and the meaning of “liberal” under DWRAP coding.
-2. Overall-score distribution with a purple intensity scale, followed by the interactive world map.
-3. Finland–Namibia scrollytelling comparison, legal excerpts with qualifications, then the case's step timeline.
-4. Pair scatterplot with largest-gap field colors, a field filter and a similarity threshold. Keyboard-accessible selection updates the profile and historical chart.
-5. A direct two-country picker supports any pair, including comparisons outside the plot filter. Histories support all five fields plus the total and an inspected-year readout. Missing years are gaps, never zeros.
-6. Methods explain ordinal coding, inverse-covariance weighting, score scaling, pair ranking and evidence limits.
-
-Violet circles/solid lines and teal squares/dashed lines distinguish the countries. The second scatterplot stays in 2D; field filtering provides a clearer comparison without perspective or occlusion. A small-multiple alternative is a presentation feedback question.
-
-See [presentation notes](docs/PRESENTATION.md) for the 3–4 minute walkthrough and [asset credits](docs/ASSETS.md) for the documentary photograph and methodology source. The source legal excerpts apply only to Finland and Namibia, not arbitrary selected pairs. Scores describe coded policies through 2022, not current enforcement or lived experience.
 
 ## Collaboration and deployment
 
